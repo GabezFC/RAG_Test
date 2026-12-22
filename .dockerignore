@@ -1,0 +1,4 @@
+# Envia ao build apenas o que o Dockerfile copia (deixa .env e .venv de fora)
+*
+!requirements.txt
+!agente/*.py

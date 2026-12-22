@@ -60,7 +60,9 @@ services:
     deploy:
       resources:
         limits: { cpus: "1.00", memory: 2G }
-    build: ./agente
+    build:
+      context: .
+      dockerfile: agente/Dockerfile
     image: agente-memoria
     command: ["python", "agente.py"]
     # Chat interativo: fica fora do "up" e roda com "docker compose run --rm agente-a"
@@ -70,7 +72,12 @@ services:
         condition: service_healthy
     environment:
       AGENTE_PAPEL: planejador
+      TZ: "<-04>4" # fuso UTC-4, para "hoje" e "ontem" baterem com o seu
       DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@memoria-db:5432/postgres
+      # O Kaspersky inspeciona HTTPS nesta máquina; o Claude Code precisa confiar na CA dele
+      NODE_EXTRA_CA_CERTS: /etc/extra-ca.pem
+    volumes:
+      - ./certs/extra-ca.pem:/etc/extra-ca.pem:ro
 
   agente-b:
     <<: *agente
